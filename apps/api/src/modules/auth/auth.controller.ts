@@ -9,16 +9,16 @@ import { LoginDto } from './dto/login.dto.js';
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  // Registers a new account when authentication is implemented.
+  // Registers a new account with a normalized email and hashed password.
   @Post('register')
-  @ApiOperation({ summary: 'Register a user (not implemented)' })
+  @ApiOperation({ summary: 'Register a user' })
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
   }
 
-  // Authenticates credentials when authentication is implemented.
+  // Authenticates credentials and returns a signed JWT.
   @Post('login')
-  @ApiOperation({ summary: 'Log in a user (not implemented)' })
+  @ApiOperation({ summary: 'Log in a user and receive a JWT' })
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
   }
