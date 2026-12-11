@@ -1,4 +1,8 @@
-import { Injectable, NotImplementedException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/sequelize';
+import { Op } from 'sequelize';
+import { randomBytes } from 'node:crypto';
+import { Event } from '../../database/models/event.model.js';
 import { CreateEventDto } from './dto/create-event.dto.js';
 import { UpdateEventDto } from './dto/update-event.dto.js';
 import { SearchEventDto } from './dto/search-event.dto.js';
@@ -6,40 +10,112 @@ import { AddSeatsDto } from './dto/add-seats.dto.js';
 
 @Injectable()
 export class EventsService {
-  // TODO: Persist a new event after admin authorization is implemented.
-  create(_dto: CreateEventDto): never {
-    throw new NotImplementedException('Create event is not implemented yet');
+  constructor(
+    @InjectModel(Event)
+    private readonly eventModel: typeof Event,
+  ) {}
+
+  // Creates an event and initializes its available seat inventory
+  async create(dto: CreateEventDto, createdBy?: string): Promise<Event> {
+    const eventCode = `EVT-${randomBytes(4).toString('hex').toUpperCase()}`;
+    const values: Record<string, unknown> = {
+      eventCode,
+      name: dto.name,
+      description: dto.description,
+      venue: dto.venue,
+      category: dto.category,
+      eventDate: new Date(dto.startDate),
+      ticketPrice: dto.price,
+      totalSeats: dto.totalSeats,
+      availableSeats: dto.totalSeats,
+    };
+
+    if (createdBy) values.createdBy = createdBy;
+
+    return this.eventModel.create(values);
   }
 
-  // TODO: Query and return upcoming events in the event-management phase.
-  findUpcoming(): never {
-    throw new NotImplementedException(
-      'Upcoming events are not implemented yet',
-    );
+  // Returns events scheduled from the current time in ascending date order
+  async findUpcoming(): Promise<Event[]> {
+    return this.eventModel.findAll({
+      where: { eventDate: { [Op.gte]: new Date() } },
+      order: [['eventDate', 'ASC']],
+    });
   }
 
-  // TODO: Apply the supported search and filter criteria in a future phase.
-  search(_dto: SearchEventDto): never {
-    throw new NotImplementedException('Event search is not implemented yet');
+  // Searches events using optional name, venue, category, date, and price filters
+  async search(dto: SearchEventDto): Promise<Event[]> {
+    const where: Record<string | symbol, unknown> = {};
+
+    if (dto.name) where.name = { [Op.iLike]: `%${dto.name}%` };
+    if (dto.venue) where.venue = { [Op.iLike]: `%${dto.venue}%` };
+    if (dto.category) where.category = dto.category;
+
+    if (dto.startDate || dto.endDate) {
+      const dateRange: Record<symbol, Date> = {};
+      if (dto.startDate) dateRange[Op.gte] = new Date(dto.startDate);
+      if (dto.endDate) dateRange[Op.lte] = new Date(dto.endDate);
+      where.eventDate = dateRange;
+    }
+
+    if (dto.minPrice !== undefined || dto.maxPrice !== undefined) {
+      const priceRange: Record<symbol, number> = {};
+      if (dto.minPrice !== undefined) priceRange[Op.gte] = dto.minPrice;
+      if (dto.maxPrice !== undefined) priceRange[Op.lte] = dto.maxPrice;
+      where.ticketPrice = priceRange;
+    }
+
+    return this.eventModel.findAll({
+      where,
+      order: [['eventDate', 'ASC']],
+    });
   }
 
-  // TODO: Load event details and available seat data.
-  findOne(_id: string): never {
-    throw new NotImplementedException('Event details are not implemented yet');
+  // Loads one event and returns a not-found error when it does not exist
+  async findOne(id: string): Promise<Event> {
+    const event = await this.eventModel.findByPk(id);
+    if (!event) throw new NotFoundException('Event not found');
+    return event;
   }
 
-  // TODO: Validate and update an existing event.
-  update(_id: string, _dto: UpdateEventDto): never {
-    throw new NotImplementedException('Update event is not implemented yet');
+  // Updates the supplied fields on an existing event
+  async update(id: string, dto: UpdateEventDto): Promise<Event> {
+    const event = await this.findOne(id);
+    const values: Record<string, unknown> = {};
+
+    if (dto.name !== undefined) values.name = dto.name;
+    if (dto.description !== undefined) values.description = dto.description;
+    if (dto.venue !== undefined) values.venue = dto.venue;
+    if (dto.category !== undefined) values.category = dto.category;
+    if (dto.startDate !== undefined) values.eventDate = new Date(dto.startDate);
+    if (dto.price !== undefined) values.ticketPrice = dto.price;
+
+    if (dto.totalSeats !== undefined) {
+      const bookedSeats = event.totalSeats - event.availableSeats;
+      values.totalSeats = dto.totalSeats;
+      values.availableSeats = dto.totalSeats - bookedSeats;
+      if (Number(values.availableSeats) < 0) {
+        throw new BadRequestException('Event capacity cannot be less than booked seats');
+      }
+    }
+
+    await event.update(values);
+    return event;
   }
 
-  // TODO: Remove or archive an existing event.
-  remove(_id: string): never {
-    throw new NotImplementedException('Delete event is not implemented yet');
+  // Deletes an existing event
+  async remove(id: string): Promise<void> {
+    const event = await this.findOne(id);
+    await event.destroy();
   }
 
-  // TODO: Increase event inventory through a future seat-management workflow.
-  addSeats(_id: string, _dto: AddSeatsDto): never {
-    throw new NotImplementedException('Adding seats is not implemented yet');
+  // Adds seats while preserving all currently booked seats
+  async addSeats(id: string, dto: AddSeatsDto): Promise<Event> {
+    const event = await this.findOne(id);
+    await event.update({
+      totalSeats: event.totalSeats + dto.quantity,
+      availableSeats: event.availableSeats + dto.quantity,
+    });
+    return event;
   }
 }
