@@ -1,15 +1,5 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, UnauthorizedException,Req, UseGuards, } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthGuard } from '../../common/guards/auth.guard.js';
 import { AdminGuard } from '../../common/guards/admin.guard.js';
 import { EventsService } from './events.service.js';
@@ -18,6 +8,10 @@ import { UpdateEventDto } from './dto/update-event.dto.js';
 import { SearchEventDto } from './dto/search-event.dto.js';
 import { AddSeatsDto } from './dto/add-seats.dto.js';
 
+interface AuthenticatedRequest {
+  user?: { id: string };
+}
+
 @ApiTags('Events')
 @Controller('events')
 export class EventsController {
@@ -25,54 +19,66 @@ export class EventsController {
 
   // Creates an event; protected as an admin operation after authorization is implemented.
   @Post()
+  @ApiBearerAuth()
   @UseGuards(AuthGuard, AdminGuard)
-  @ApiOperation({ summary: 'Create event (admin, not implemented)' })
-  create(@Body() dto: CreateEventDto) {
-    return this.eventsService.create(dto);
+  @ApiOperation({ summary: 'Create event' })
+  create(@Body() dto: CreateEventDto, @Req() request: AuthenticatedRequest) {
+    const userId = this.requireUserId(request);
+    return this.eventsService.create(dto, userId);
   }
 
   // Lists upcoming events for public discovery.
   @Get()
-  @ApiOperation({ summary: 'List upcoming events (not implemented)' })
+  @ApiOperation({ summary: 'List upcoming events' })
   findUpcoming() {
     return this.eventsService.findUpcoming();
   }
 
   // Searches events using validated filters.
   @Get('search')
-  @ApiOperation({ summary: 'Search events (not implemented)' })
+  @ApiOperation({ summary: 'Search events' })
   search(@Query() dto: SearchEventDto) {
     return this.eventsService.search(dto);
   }
 
   // Retrieves details for one event.
   @Get(':id')
-  @ApiOperation({ summary: 'Get event details (not implemented)' })
+  @ApiOperation({ summary: 'Get event details' })
   findOne(@Param('id') id: string) {
     return this.eventsService.findOne(id);
   }
 
   // Updates an event; protected as an admin operation after authorization is implemented.
   @Put(':id')
+  @ApiBearerAuth()
   @UseGuards(AuthGuard, AdminGuard)
-  @ApiOperation({ summary: 'Update event (admin, not implemented)' })
+  @ApiOperation({ summary: 'Update event' })
   update(@Param('id') id: string, @Body() dto: UpdateEventDto) {
     return this.eventsService.update(id, dto);
   }
 
   // Deletes an event; protected as an admin operation after authorization is implemented.
   @Delete(':id')
+  @ApiBearerAuth()
   @UseGuards(AuthGuard, AdminGuard)
-  @ApiOperation({ summary: 'Delete event (admin, not implemented)' })
+  @ApiOperation({ summary: 'Delete event' })
   remove(@Param('id') id: string) {
     return this.eventsService.remove(id);
   }
 
   // Adds seats to an event; protected as an admin operation after authorization is implemented.
   @Post(':id/add-seats')
+  @ApiBearerAuth()
   @UseGuards(AuthGuard, AdminGuard)
-  @ApiOperation({ summary: 'Add event seats (admin, not implemented)' })
+  @ApiOperation({ summary: 'Add event seats' })
   addSeats(@Param('id') id: string, @Body() dto: AddSeatsDto) {
     return this.eventsService.addSeats(id, dto);
+  }
+
+  private requireUserId(request: AuthenticatedRequest): string {
+    if (!request.user?.id) {
+      throw new UnauthorizedException('Authentication required');
+    }
+    return request.user.id;
   }
 }
