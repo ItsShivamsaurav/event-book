@@ -2,6 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BookingsService } from '../src/modules/bookings/bookings.service.js';
 
 describe('BookingsService', () => {
+  const sequelize = {
+    transaction: vi.fn(async (callback) =>
+      callback({ LOCK: { UPDATE: 'UPDATE' } }),
+    ),
+    literal: vi.fn((value: string) => value),
+  };
   const bookingModel = {
     create: vi.fn(),
     findAll: vi.fn(),
@@ -9,15 +15,19 @@ describe('BookingsService', () => {
   };
   const eventModel = {
     findByPk: vi.fn(),
+    update: vi.fn(),
+    increment: vi.fn(),
   };
 
   let service: BookingsService;
 
   beforeEach(() => {
     vi.clearAllMocks();
+    eventModel.update.mockResolvedValue([1]);
     service = new BookingsService(
       bookingModel as never,
       eventModel as never,
+      sequelize as never,
     );
   });
 
@@ -55,6 +65,7 @@ describe('BookingsService', () => {
         totalAmount: 98,
         status: 'CONFIRMED',
       }),
+      { transaction: expect.anything() },
     );
   });
 
@@ -96,12 +107,18 @@ describe('BookingsService', () => {
     );
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({ status: 'CANCELLED' }),
+      { transaction: expect.anything() },
     );
-    expect(event.update).toHaveBeenCalledWith({ availableSeats: 10 });
+    expect(eventModel.increment).toHaveBeenCalledWith('availableSeats', {
+      by: 2,
+      where: { id: 'event-1' },
+      transaction: expect.anything(),
+    });
   });
 
   // Verifies that a booking cannot exceed the event availability.
   it('rejects a booking quantity greater than available seats', async () => {
+    eventModel.update.mockResolvedValue([0]);
     eventModel.findByPk.mockResolvedValue({
       id: 'event-1',
       ticketPrice: 49,
