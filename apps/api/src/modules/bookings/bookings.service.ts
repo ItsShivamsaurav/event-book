@@ -37,6 +37,23 @@ export class BookingsService {
         );
       }
       return await this.sequelize.transaction(async (transaction: Transaction) => {
+        // Do not allow bookings once the event date has passed
+        const event = await this.eventModel.findByPk(eventId, {
+          transaction,
+          lock: transaction.LOCK.UPDATE,
+        });
+
+        if (!event) {
+          throw new NotFoundException('Event not found');
+        }
+
+        const eventDate = new Date(event.eventDate).getTime();
+        if (Number.isFinite(eventDate) && eventDate <= Date.now()) {
+          throw new BadRequestException(
+            'Booking is closed because the event has started or passed',
+          );
+        }
+
         // Atomically decrease available seats
         const [affectedRows] = await this.eventModel.update(
           {
@@ -69,15 +86,6 @@ export class BookingsService {
           throw new BadRequestException(
             'Not enough seats available for this booking',
           );
-        }
-
-        // Fetch updated event
-        const event = await this.eventModel.findByPk(eventId, {
-          transaction,
-        });
-
-        if (!event) {
-          throw new NotFoundException('Event not found');
         }
 
         // Calculate booking amount
