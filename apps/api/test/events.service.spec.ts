@@ -61,11 +61,11 @@ describe('EventsService', () => {
   // Verifies that an existing event can be updated
   it('updates an event', async () => {
     const update = vi.fn().mockResolvedValue(undefined);
-    const event = { id: 'event-1', name: 'Old Name', update };
+    const event = { id: 'event-1', name: 'Old Name', createdBy: 'admin-1', update };
     eventModel.findByPk.mockResolvedValue(event);
 
     await expect(
-      service.update('event-1', { name: 'Updated Name' }),
+      service.update('event-1', { name: 'Updated Name' }, 'admin-1'),
     ).resolves.toEqual(event);
     expect(update).toHaveBeenCalledWith({ name: 'Updated Name' });
   });
@@ -73,9 +73,13 @@ describe('EventsService', () => {
   // Verifies that an existing event can be removed
   it('deletes an event', async () => {
     const destroy = vi.fn().mockResolvedValue(undefined);
-    eventModel.findByPk.mockResolvedValue({ id: 'event-1', destroy });
+    eventModel.findByPk.mockResolvedValue({
+      id: 'event-1',
+      createdBy: 'admin-1',
+      destroy,
+    });
 
-    await expect(service.remove('event-1')).resolves.toBeUndefined();
+    await expect(service.remove('event-1', 'admin-1')).resolves.toBeUndefined();
     expect(destroy).toHaveBeenCalledOnce();
   });
 
@@ -84,13 +88,14 @@ describe('EventsService', () => {
     const update = vi.fn().mockResolvedValue(undefined);
     const event = {
       id: 'event-1',
+      createdBy: 'admin-1',
       totalSeats: 300,
       availableSeats: 250,
       update,
     };
     eventModel.findByPk.mockResolvedValue(event);
 
-    await expect(service.addSeats('event-1', { quantity: 50 })).resolves.toEqual(
+    await expect(service.addSeats('event-1', { quantity: 50 }, 'admin-1')).resolves.toEqual(
       event,
     );
     expect(update).toHaveBeenCalledWith({

@@ -41,7 +41,7 @@ export class AuthService {
       name: dto.name.trim(),
       email,
       password,
-      role: UserRole.USER,
+      role: dto.role ?? UserRole.USER,
       isActive: true,
     });
 

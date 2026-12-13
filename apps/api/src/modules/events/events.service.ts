@@ -1,4 +1,4 @@
-import { BadRequestException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op } from 'sequelize';
 import { randomBytes } from 'node:crypto';
@@ -99,9 +99,10 @@ export class EventsService {
   }
 
   // Updates the supplied fields on an existing event
-  async update(id: string, dto: UpdateEventDto): Promise<Event> {
+  async update(id: string, dto: UpdateEventDto, userId: string): Promise<Event> {
     try {
       const event = await this.findOne(id);
+      this.requireOwnership(event, userId);
       const values: Record<string, unknown> = {};
 
       if (dto.name !== undefined) values.name = dto.name;
@@ -129,9 +130,10 @@ export class EventsService {
   }
 
   // Deletes an existing event
-  async remove(id: string): Promise<void> {
+  async remove(id: string, userId: string): Promise<void> {
     try {
       const event = await this.findOne(id);
+      this.requireOwnership(event, userId);
       await event.destroy();
     } catch (error) {
       if (error instanceof HttpException) throw error;
@@ -140,9 +142,10 @@ export class EventsService {
   }
 
   // Adds seats while preserving all currently booked seats
-  async addSeats(id: string, dto: AddSeatsDto): Promise<Event> {
+  async addSeats(id: string, dto: AddSeatsDto, userId: string): Promise<Event> {
     try {
       const event = await this.findOne(id);
+      this.requireOwnership(event, userId);
       await event.update({
         totalSeats: event.totalSeats + dto.quantity,
         availableSeats: event.availableSeats + dto.quantity,
@@ -151,6 +154,21 @@ export class EventsService {
     } catch (error) {
       if (error instanceof HttpException) throw error;
       throw new InternalServerErrorException('Failed to add seats');
+    }
+  }
+
+  // Returns events created by the admin, ordered by date
+  async findMine(createdBy: string): Promise<Event[]> {
+    return this.eventModel.findAll({
+      where: { createdBy },
+      order: [['eventDate', 'ASC']],
+    });
+  }
+
+  // Throws a forbidden error if the event does not belong to the user
+  private requireOwnership(event: Event, userId: string): void {
+    if (event.createdBy !== userId) {
+      throw new ForbiddenException('You can manage only events you created');
     }
   }
 }

@@ -41,6 +41,15 @@ export class EventsController {
     return this.eventsService.search(dto);
   }
 
+  // Lists events created by the authenticated admin
+  @Get('mine')
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard, AdminGuard)
+  @ApiOperation({ summary: 'List my events (admin)' })
+  findMine(@Req() request: AuthenticatedRequest) {
+    return this.eventsService.findMine(this.requireUserId(request));
+  }
+
   // Retrieves details for one event.
   @Get(':id')
   @ApiOperation({ summary: 'Get event details' })
@@ -53,8 +62,9 @@ export class EventsController {
   @ApiBearerAuth()
   @UseGuards(AuthGuard, AdminGuard)
   @ApiOperation({ summary: 'Update event' })
-  update(@Param('id') id: string, @Body() dto: UpdateEventDto) {
-    return this.eventsService.update(id, dto);
+  update(@Param('id') id: string, @Body() dto: UpdateEventDto, @Req() request: AuthenticatedRequest) {
+    const userId = this.requireUserId(request);
+    return this.eventsService.update(id, dto, userId);
   }
 
   // Deletes an event; protected as an admin operation after authorization is implemented.
@@ -62,8 +72,9 @@ export class EventsController {
   @ApiBearerAuth()
   @UseGuards(AuthGuard, AdminGuard)
   @ApiOperation({ summary: 'Delete event' })
-  remove(@Param('id') id: string) {
-    return this.eventsService.remove(id);
+  remove(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
+    const userId = this.requireUserId(request);
+    return this.eventsService.remove(id, userId);
   }
 
   // Adds seats to an event; protected as an admin operation after authorization is implemented.
@@ -71,8 +82,9 @@ export class EventsController {
   @ApiBearerAuth()
   @UseGuards(AuthGuard, AdminGuard)
   @ApiOperation({ summary: 'Add event seats' })
-  addSeats(@Param('id') id: string, @Body() dto: AddSeatsDto) {
-    return this.eventsService.addSeats(id, dto);
+  addSeats(@Param('id') id: string, @Body() dto: AddSeatsDto, @Req() request: AuthenticatedRequest) {
+    const userId = this.requireUserId(request);
+    return this.eventsService.addSeats(id, dto, userId);
   }
 
   private requireUserId(request: AuthenticatedRequest): string {
