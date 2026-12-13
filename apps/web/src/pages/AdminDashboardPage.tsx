@@ -10,7 +10,7 @@ import {
   useAddSeats,
   useCreateEvent,
   useDeleteEvent,
-  useUpcomingEvents,
+  useAdminEvents,
   useUpdateEvent,
 } from '../hooks/useEvents';
 import type { CreateEventRequest, EventItem } from '../types/api';
@@ -22,15 +22,14 @@ const initialEvent: CreateEventRequest = {
   venue: '',
   category: '',
   startDate: '',
-  endDate: '',
   price: 0,
   totalSeats: 1,
 };
 
-const eventCategories = ['Technology', 'Music', 'Arts', 'Business', 'Community', 'Education', 'Health', 'Sports', 'Food & Drink', 'Other'];
+const eventCategories = ['Technology', 'Music', 'Arts', 'Business', 'Community', 'Education', 'Other'];
 
 export function AdminDashboardPage() {
-  const eventsQuery = useUpcomingEvents();
+  const eventsQuery = useAdminEvents();
   const createEvent = useCreateEvent();
   const deleteEvent = useDeleteEvent();
   const addSeats = useAddSeats();
@@ -61,7 +60,6 @@ export function AdminDashboardPage() {
     const payload: CreateEventRequest = {
       ...form,
       startDate: new Date(form.startDate).toISOString(),
-      endDate: new Date(form.endDate).toISOString(),
     };
     try {
       if (editing) {
@@ -94,7 +92,6 @@ export function AdminDashboardPage() {
       venue: event.venue,
       category: event.category,
       startDate: event.startDate,
-      endDate: event.endDate,
       price: event.price,
       totalSeats: event.totalSeats,
     });
@@ -280,13 +277,6 @@ export function AdminDashboardPage() {
               type="datetime-local"
               value={form.startDate}
               onChange={(event) => updateForm('startDate', event.target.value)}
-              required
-            />
-            <Input
-              label="End date and time"
-              type="datetime-local"
-              value={form.endDate}
-              onChange={(event) => updateForm('endDate', event.target.value)}
               required
             />
           </div>

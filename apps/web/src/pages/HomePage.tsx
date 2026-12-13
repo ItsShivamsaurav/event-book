@@ -1,6 +1,6 @@
 import { ArrowRight, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '../components/common/Button';
 import { EmptyState, ErrorState, LoadingSpinner } from '../components/common/States';
 import { EventCard } from '../components/events/EventCard';
@@ -8,13 +8,21 @@ import { useUpcomingEvents } from '../hooks/useEvents';
 import { getApiErrorMessage } from '../utils/api-errors';
 import type { EventItem } from '../types/api';
 
-const categories = ['All', 'Technology', 'Music', 'Arts', 'Business', 'Community', 'Education', 'Health', 'Sports', 'Food & Drink', 'Other'];
+const categories = ['All', 'Technology', 'Music', 'Arts', 'Business', 'Community', 'Education', 'Other'];
 
 export function HomePage() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const { data, isLoading, isError, error } = useUpcomingEvents();
   const location = useLocation();
+  const navigate = useNavigate();
+
+  function exploreEvents() {
+    navigate('/#explore');
+    window.requestAnimationFrame(() => {
+      document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
 
   const events = useMemo(() => {
     const list: EventItem[] = data ?? [];
@@ -31,7 +39,7 @@ export function HomePage() {
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    if (params.get('view') !== 'explore') return;
+    if (location.hash !== '#explore' && params.get('view') !== 'explore') return;
 
     const frame = window.requestAnimationFrame(() => {
       document.getElementById('explore')?.scrollIntoView({
@@ -41,7 +49,7 @@ export function HomePage() {
     });
 
     return () => window.cancelAnimationFrame(frame);
-  }, [location.search]);
+  }, [location.hash, location.search]);
 
   return (
     <>
@@ -59,11 +67,9 @@ export function HomePage() {
             <p className="mt-7 max-w-xl text-lg leading-8 text-ink/60">
               Explore gatherings that inspire, teach, and bring people together.
             </p>
-            <Link to="/?view=explore" className="mt-9 inline-flex">
-              <Button>
-                Explore events <ArrowRight className="ml-2" size={17} />
-              </Button>
-            </Link>
+            <Button className="mt-9" onClick={exploreEvents}>
+              Explore events <ArrowRight className="ml-2" size={17} />
+            </Button>
           </div>
           <div className="relative min-h-72 overflow-hidden rounded-xl bg-teal-deep p-8 text-white lg:min-h-96">
             <div className="absolute -right-16 -top-16 h-52 w-52 rounded-full border border-primary/30" />

@@ -6,7 +6,6 @@ function normalizeEvent(event: any): EventItem {
   return {
     ...event,
     startDate,
-    endDate: event.endDate ?? startDate,
     price: Number(event.price ?? event.ticketPrice ?? 0),
   };
 }
@@ -35,4 +34,8 @@ export const eventsService = {
   remove: (id: string) => api.delete(`/events/${id}`),
   addSeats: (id: string, quantity: number) =>
     api.post(`/events/${id}/add-seats`, { quantity }),
+  listMine: async () => {
+    const response = await api.get<any[]>('/events/mine');
+    return { ...response, data: response.data.map(normalizeEvent) };
+  },
 };

@@ -2,6 +2,7 @@ export interface RegisterRequest {
   name: string;
   email: string;
   password: string;
+  role?: 'USER' | 'ADMIN';
 }
 
 export interface LoginRequest {
@@ -17,7 +18,6 @@ export interface EventItem {
   venue: string;
   category: string;
   startDate: string;
-  endDate: string;
   price: number;
   totalSeats: number;
   availableSeats: number;
@@ -30,7 +30,6 @@ export interface CreateEventRequest {
   venue: string;
   category: string;
   startDate: string;
-  endDate: string;
   price: number;
   totalSeats: number;
 }
@@ -40,7 +39,6 @@ export interface SearchEventRequest {
   venue?: string;
   category?: string;
   startDate?: string;
-  endDate?: string;
   minPrice?: number;
   maxPrice?: number;
 }

@@ -56,3 +56,10 @@ export function useAddSeats() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['events'] }),
   });
 }
+
+export function useAdminEvents() {
+  return useQuery({
+    queryKey: ['events', 'mine'],
+    queryFn: async () => (await eventsService.listMine()).data,
+  });
+}

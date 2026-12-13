@@ -8,7 +8,13 @@ import { authService } from '../services/auth.service';
 import { getApiErrorMessage } from '../utils/api-errors';
 
 export function RegisterPage() {
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    role: 'USER' as 'USER' | 'ADMIN',
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [apiError, setApiError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -30,7 +36,12 @@ export function RegisterPage() {
     setLoading(true);
     setApiError('');
     try {
-      await authService.register({ name: form.name, email: form.email, password: form.password });
+      await authService.register({
+        name: form.name,
+        email: form.email,
+        password: form.password,
+        role: form.role,
+      });
       notify('Registration completed. You can now log in.', 'success');
       navigate('/login', { replace: true });
     } catch (error) {
@@ -94,6 +105,17 @@ export function RegisterPage() {
               onChange={(event) => update('confirmPassword', event.target.value)}
               error={errors.confirmPassword}
             />
+            <label className="block text-sm font-semibold text-ink">
+              <span>Account role</span>
+              <select
+                value={form.role}
+                onChange={(event) => update('role', event.target.value)}
+                className="mt-2 h-12 w-full rounded-md border border-ink/15 bg-white px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
+              >
+                <option value="USER">User</option>
+                <option value="ADMIN">Admin</option>
+              </select>
+            </label>
           </div>
           {apiError && (
             <div className="mt-5">
