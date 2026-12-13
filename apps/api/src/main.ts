@@ -11,7 +11,7 @@ async function bootstrap(): Promise<void> {
 
   app.setGlobalPrefix('api');
   app.enableCors({
-    origin: process.env.CORS_ORIGIN ?? 'http://localhost:8000',
+    origin: process.env.CORS_ORIGIN 
   });
   app.useGlobalPipes(
     new ValidationPipe({
@@ -23,19 +23,24 @@ async function bootstrap(): Promise<void> {
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalInterceptors(new LoggingInterceptor());
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('EventBook API')
-    .setDescription('Event ticket booking API foundation')
-    .setVersion('0.1.0')
-    .addBearerAuth()
-    .build();
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('api/docs', app, document);
+  if (process.env.NODE_ENV !== 'production') {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('EventBook API')
+      .setDescription('Event ticket booking API foundation')
+      .setVersion('0.1.0')
+      .addBearerAuth()
+      .build();
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('api/docs', app, document);
+  }
 
-  const port = Number(process.env.API_PORT ?? 8001);
+  const port = Number(process.env.API_PORT);
   await app.listen(port);
   logger.log(`EventBook API listening on http://localhost:${port}/api`);
-  logger.log(`Swagger documentation at http://localhost:${port}/api/docs`);
+  
+  if (process.env.NODE_ENV !== 'production') {
+    logger.log(`Swagger documentation at http://localhost:${port}/api/docs`);
+  }
 }
 
 void bootstrap();
