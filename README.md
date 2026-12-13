@@ -1,14 +1,27 @@
 # EventBook
 
-A pnpm monorepo foundation for an event ticket booking system built with NestJS, PostgreSQL/Sequelize, React, Vite, and Tailwind CSS.
+EventBook is a pnpm monorepo for discovering events and booking tickets. It uses NestJS and PostgreSQL/Sequelize for the API and React, Vite, Tailwind CSS, and TanStack Query for the web application.
+
+### Home page
+
+![EventBook home page](screenshot/eventbooksc1.png)
+
+### Event discovery
+
+![EventBook event cards](screenshot/eventbooksc2.png)
+
+### Event details and booking
+
+![EventBook event details](screenshot/eventbooksc3.png)
+
 
 ## Prerequisites
 
 - Node.js 20 or newer
 - pnpm 10 or newer
-- Docker with Docker Compose
+- Docker and Docker Compose
 
-## Setup
+## Initial setup
 
 ```bash
 cp .env.example .env
@@ -16,26 +29,76 @@ cp apps/web/.env.example apps/web/.env.local
 pnpm install
 ```
 
-Set `DATABASE_PASSWORD` and any other environment values in `.env`. Never commit real secrets.
+Update the environment files before starting the application:
 
-## Start PostgreSQL
+- `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, `DATABASE_USER`, and `DATABASE_PASSWORD`
+- `JWT_SECRET`
+- `API_PORT`, `WEB_PORT`, and `CORS_ORIGIN`
+- `VITE_API_URL` in `apps/web/.env.local`
+
+Do not commit real credentials or secrets.
+
+## Database setup
+
+Start PostgreSQL:
 
 ```bash
 docker compose up -d postgres
 ```
 
+Run migrations:
+
+```bash
+pnpm migration:run
+```
+
+Seed the database:
+
+```bash
+pnpm seed:run
+```
+
+Reset the database completely and restore the seed data:
+
+```bash
+pnpm db:reset
+```
+
+Additional database commands:
+
+```bash
+pnpm migration:undo
+pnpm migration:undo:all
+pnpm seed:undo
+```
+
+## Seeded accounts
+
+All seeded accounts use the password:
+
+```text
+EventBook@123
+```
+
+- Admin: `admin@eventbook.dev`
+- User: `shivam@example.com`
+
 ## Run the application
+
+Start the API and web application together:
 
 ```bash
 pnpm dev
 ```
 
-Frontend: `http://localhost:8000`  
-Backend: `http://localhost:8001/api`  
-Swagger: `http://localhost:8001/api/docs`  
-Health: `http://localhost:8001/api/health`
+Application URLs:
 
-## Run packages independently
+- Frontend: `http://localhost:8000`
+- API: `http://localhost:8001/api`
+- Swagger: `http://localhost:8001/api/docs`
+- API health: `http://localhost:8001/api/health`
+
+Run packages independently:
 
 ```bash
 pnpm --filter @eventbook/api start:dev
@@ -52,4 +115,15 @@ pnpm typecheck
 pnpm format
 ```
 
-This initial template intentionally contains API and frontend placeholders only. Business logic will be implemented in approved phases.
+## Features
+
+- User and admin registration
+- JWT authentication
+- Role-based event management
+- Admin-owned event create, update, delete, and seat management
+- Public event discovery and search
+- Transactional ticket booking and seat inventory updates
+- Booking cancellation with ownership and completed-event checks
+- Responsive React frontend with authenticated routes
+
+
