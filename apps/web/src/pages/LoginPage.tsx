@@ -39,7 +39,8 @@ export function LoginPage() {
       }
       notify('You are signed in.', 'success');
       const state = location.state as { from?: { pathname?: string } } | null;
-      navigate(state?.from?.pathname ?? '/', { replace: true });
+      const role = response.data.user?.role?.toUpperCase();
+      navigate(state?.from?.pathname ?? (role === 'ADMIN' ? '/admin' : '/'), { replace: true });
     } catch (error) {
       setApiError(getApiErrorMessage(error));
     } finally {

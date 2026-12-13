@@ -1,6 +1,6 @@
 import { ArrowRight, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Button } from '../components/common/Button';
 import { EmptyState, ErrorState, LoadingSpinner } from '../components/common/States';
 import { EventCard } from '../components/events/EventCard';
@@ -8,12 +8,13 @@ import { useUpcomingEvents } from '../hooks/useEvents';
 import { getApiErrorMessage } from '../utils/api-errors';
 import type { EventItem } from '../types/api';
 
-const categories = ['All', 'Technology', 'Music', 'Arts', 'Business', 'Community'];
+const categories = ['All', 'Technology', 'Music', 'Arts', 'Business', 'Community', 'Education', 'Health', 'Sports', 'Food & Drink', 'Other'];
 
 export function HomePage() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const { data, isLoading, isError, error } = useUpcomingEvents();
+  const location = useLocation();
 
   const events = useMemo(() => {
     const list: EventItem[] = data ?? [];
@@ -27,6 +28,20 @@ export function HomePage() {
       return matchesSearch && matchesCategory;
     });
   }, [category, data, search]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('view') !== 'explore') return;
+
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById('explore')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.search]);
 
   return (
     <>

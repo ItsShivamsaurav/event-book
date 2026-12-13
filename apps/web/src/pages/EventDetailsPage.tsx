@@ -12,11 +12,13 @@ import { getApiErrorMessage } from '../utils/api-errors';
 export function EventDetailsPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { notify } = useToast();
   const { data: event, isLoading, isError, error } = useEvent(id);
   const booking = useCreateBooking();
   const [quantity, setQuantity] = useState(1);
+
+  const isAdmin = ['admin', 'ADMIN'].includes(user?.role ?? '');
 
   if (isLoading) return <LoadingSpinner label="Loading event details" />;
   if (isError) return <section className="mx-auto max-w-5xl px-5 py-16 lg:px-8"><ErrorState message={getApiErrorMessage(error)} /></section>;
@@ -51,10 +53,18 @@ export function EventDetailsPage() {
         <aside className="h-fit rounded-xl border border-ink/10 bg-white p-6 lg:sticky lg:top-24">
           <div className="space-y-4 border-b border-ink/10 pb-6"><p className="flex items-start gap-3 text-sm"><MapPin className="mt-0.5 shrink-0 text-teal-deep" size={18} /><span><strong className="block">Venue</strong><span className="text-ink/60">{event.venue}</span></span></p><p className="flex items-start gap-3 text-sm"><CalendarDays className="mt-0.5 shrink-0 text-teal-deep" size={18} /><span><strong className="block">Date and time</strong><span className="text-ink/60">{new Date(event.startDate).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' })}</span></span></p><p className="flex items-start gap-3 text-sm"><Ticket className="mt-0.5 shrink-0 text-teal-deep" size={18} /><span><strong className="block">Availability</strong><span className="text-ink/60">{available} seats available</span></span></p></div>
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.12em] text-ink/45">Ticket price</p><p className="mt-1 text-3xl font-semibold">${Number(event.price).toFixed(2)}</p>
-          <div className="mt-6"><p className="mb-2 text-sm font-semibold">Tickets</p><div className="flex items-center justify-between rounded-md border border-ink/15 p-1"><button disabled={quantity <= 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))} className="rounded p-3 disabled:opacity-30" aria-label="Decrease quantity"><Minus size={17} /></button><span className="font-semibold" aria-live="polite">{quantity}</span><button disabled={quantity >= available || available === 0} onClick={() => setQuantity((value) => Math.min(available, value + 1))} className="rounded p-3 disabled:opacity-30" aria-label="Increase quantity"><Plus size={17} /></button></div></div>
-          {!canBook && <p className="mt-4 text-sm font-medium text-red-700">{available === 0 ? 'No seats are currently available.' : 'This event has already started.'}</p>}
-          {booking.isError && <div className="mt-4"><ErrorState message={getApiErrorMessage(booking.error)} /></div>}
-          <Button className="mt-5 w-full" onClick={book} disabled={!canBook || booking.isPending}>{booking.isPending ? 'Submitting...' : 'Book tickets'}</Button>
+          {isAdmin ? (
+            <p className="mt-5 rounded-md border border-teal-deep/15 bg-mist/40 p-3 text-sm font-medium text-teal-deep">
+              Administrator account — manage this event from the Admin Dashboard.
+            </p>
+          ) : (
+            <>
+              <div className="mt-6"><p className="mb-2 text-sm font-semibold">Tickets</p><div className="flex items-center justify-between rounded-md border border-ink/15 p-1"><button disabled={quantity <= 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))} className="rounded p-3 disabled:opacity-30" aria-label="Decrease quantity"><Minus size={17} /></button><span className="font-semibold" aria-live="polite">{quantity}</span><button disabled={quantity >= available || available === 0} onClick={() => setQuantity((value) => Math.min(available, value + 1))} className="rounded p-3 disabled:opacity-30" aria-label="Increase quantity"><Plus size={17} /></button></div></div>
+              {!canBook && <p className="mt-4 text-sm font-medium text-red-700">{available === 0 ? 'No seats are currently available.' : 'This event has already started.'}</p>}
+              {booking.isError && <div className="mt-4"><ErrorState message={getApiErrorMessage(booking.error)} /></div>}
+              <Button className="mt-5 w-full" onClick={book} disabled={!canBook || booking.isPending}>{booking.isPending ? 'Submitting...' : 'Book tickets'}</Button>
+            </>
+          )}
         </aside>
       </div>
     </section>

@@ -63,6 +63,6 @@ export interface AuthResponse {
     id: string;
     name: string;
     email: string;
-    role?: 'user' | 'admin';
+    role?: 'user' | 'admin' | 'USER' | 'ADMIN';
   };
 }

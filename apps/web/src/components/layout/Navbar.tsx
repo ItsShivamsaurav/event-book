@@ -27,7 +27,12 @@ export function Navbar() {
           <NavLink to="/?view=explore" className={linkClass}>
             Explore Events
           </NavLink>
-          {isAuthenticated && (
+          {isAuthenticated && ['admin', 'ADMIN'].includes(user?.role ?? '') && (
+            <NavLink to="/admin" className={linkClass}>
+              Admin Dashboard
+            </NavLink>
+          )}
+          {isAuthenticated && ['user', 'USER'].includes(user?.role ?? '') && (
             <NavLink to="/my-bookings" className={linkClass}>
               My Bookings
             </NavLink>
@@ -68,7 +73,12 @@ export function Navbar() {
           <div className="flex flex-col gap-4">
             <Link to="/">Home</Link>
             <Link to="/?view=explore">Explore Events</Link>
-            {isAuthenticated && <Link to="/my-bookings">My Bookings</Link>}
+            {isAuthenticated && ['admin', 'ADMIN'].includes(user?.role ?? '') && (
+              <Link to="/admin">Admin Dashboard</Link>
+            )}
+            {isAuthenticated && ['user', 'USER'].includes(user?.role ?? '') && (
+              <Link to="/my-bookings">My Bookings</Link>
+            )}
             <Link to="/login">Log in</Link>
             <Link to="/register">Register</Link>
           </div>

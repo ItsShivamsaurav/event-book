@@ -5,7 +5,7 @@ interface AuthUser {
   id: string;
   name: string;
   email: string;
-  role?: 'user' | 'admin';
+  role?: 'user' | 'admin' | 'USER' | 'ADMIN';
 }
 
 interface AuthContextValue {
@@ -43,8 +43,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       window.localStorage.setItem('eventbook_token', nextToken);
       if (response.user) {
-        setUser(response.user);
-        window.localStorage.setItem('eventbook_user', JSON.stringify(response.user));
+        const normalizedUser: AuthUser = {
+          ...response.user,
+          role: normalizeRole(response.user.role),
+        };
+        setUser(normalizedUser);
+        window.localStorage.setItem('eventbook_user', JSON.stringify(normalizedUser));
       }
     } catch {
       // Keep the in-memory session even if storage is unavailable.
@@ -80,4 +84,8 @@ export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) throw new Error('useAuth must be used within AuthProvider');
   return context;
+}
+
+function normalizeRole(role?: 'user' | 'admin' | 'USER' | 'ADMIN') {
+  return role?.toLowerCase() as 'user' | 'admin' | undefined;
 }

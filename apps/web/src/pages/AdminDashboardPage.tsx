@@ -27,6 +27,8 @@ const initialEvent: CreateEventRequest = {
   totalSeats: 1,
 };
 
+const eventCategories = ['Technology', 'Music', 'Arts', 'Business', 'Community', 'Education', 'Health', 'Sports', 'Food & Drink', 'Other'];
+
 export function AdminDashboardPage() {
   const eventsQuery = useUpcomingEvents();
   const createEvent = useCreateEvent();
@@ -253,12 +255,24 @@ export function AdminDashboardPage() {
               onChange={(event) => updateForm('venue', event.target.value)}
               required
             />
-            <Input
-              label="Category"
-              value={form.category}
-              onChange={(event) => updateForm('category', event.target.value)}
-              required
-            />
+            <label className="block text-sm font-semibold text-ink">
+              <span>Category</span>
+              <select
+                value={form.category}
+                onChange={(event) => updateForm('category', event.target.value)}
+                required
+                className="mt-2 h-12 w-full rounded-md border border-ink/15 bg-white px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
+              >
+                <option value="" disabled>
+                  Select a category
+                </option>
+                {eventCategories.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
