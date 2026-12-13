@@ -155,4 +155,26 @@ describe('BookingsService', () => {
       Error,
     );
   });
+
+  // Verifies that a booking for an already completed event cannot be cancelled
+  it('rejects cancelling a booking for an already completed event', async () => {
+    const update = vi.fn();
+    bookingModel.findByPk.mockResolvedValue({
+      id: 'booking-1',
+      userId: 'user-1',
+      eventId: 'event-1',
+      quantity: 2,
+      status: 'CONFIRMED',
+      update,
+    });
+    eventModel.findByPk.mockResolvedValue({
+      id: 'event-1',
+      eventDate: new Date(Date.now() - 60_000),
+    });
+
+    await expect(service.cancel('booking-1', 'user-1')).rejects.toBeInstanceOf(
+      Error,
+    );
+    expect(update).not.toHaveBeenCalled();
+  });
 });

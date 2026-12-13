@@ -166,18 +166,9 @@ export class BookingsService {
           );
         }
 
-        // Mark booking as cancelled
-        await booking.update(
-          {
-            status: BookingStatus.CANCELLED,
-            cancelledAt: new Date(),
-          },
-          { transaction },
-        );
-
-        // Verify that the associated event exists
+        // Prevent cancellation after the event has started or passed
         const event = await this.eventModel.findByPk(booking.eventId, {
-          attributes: ['id'],
+          attributes: ['id', 'eventDate'],
           transaction,
         });
 
@@ -186,6 +177,22 @@ export class BookingsService {
             'Associated event not found. Cancellation could not be completed.',
           );
         }
+
+        const eventDate = new Date(event.eventDate).getTime();
+        if (Number.isFinite(eventDate) && eventDate <= Date.now()) {
+          throw new BadRequestException(
+            'This event has already completed. Cancellation is not allowed.',
+          );
+        }
+
+        // Mark booking as cancelled
+        await booking.update(
+          {
+            status: BookingStatus.CANCELLED,
+            cancelledAt: new Date(),
+          },
+          { transaction },
+        );
 
         // Atomically restore available seats
         await this.eventModel.increment('availableSeats', {
