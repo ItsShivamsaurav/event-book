@@ -27,6 +27,10 @@ export const sequelize = new Sequelize(
     port: Number(process.env.DATABASE_PORT ?? 5432),
     dialect: 'postgres',
     logging: false,
+    dialectOptions:
+      process.env.DATABASE_SSL === 'true'
+        ? { ssl: { require: true, rejectUnauthorized: false } }
+        : {},
   },
 );
 

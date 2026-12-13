@@ -10,18 +10,30 @@ import { User } from './models/user.model.js';
     SequelizeModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        dialect: 'postgres',
-        host: config.get<string>('DATABASE_HOST', 'localhost'),
-        port: config.get<number>('DATABASE_PORT', 5432),
-        database: config.get<string>('DATABASE_NAME', 'eventbook'),
-        username: config.get<string>('DATABASE_USER', 'postgres'),
-        password: config.get<string>('DATABASE_PASSWORD', 'postgres'),
-        models: [User, Event, Booking],
-        autoLoadModels: false,
-        synchronize: false,
-        logging: false,
-      }),
+      useFactory: (config: ConfigService) => {
+        const useSsl = config.get<string>('DATABASE_SSL') === 'true';
+
+        return {
+          dialect: 'postgres',
+          host: config.get<string>('DATABASE_HOST', 'localhost'),
+          port: config.get<number>('DATABASE_PORT', 5432),
+          database: config.get<string>('DATABASE_NAME', 'eventbook'),
+          username: config.get<string>('DATABASE_USER', 'postgres'),
+          password: config.get<string>('DATABASE_PASSWORD', 'postgres'),
+          dialectOptions: useSsl
+            ? {
+                ssl: {
+                  require: true,
+                  rejectUnauthorized: false,
+                },
+              }
+            : {},
+          models: [User, Event, Booking],
+          autoLoadModels: false,
+          synchronize: false,
+          logging: false,
+        };
+      },
     }),
   ],
   exports: [SequelizeModule],

@@ -23,16 +23,20 @@ export const sequelize = new Sequelize(
     port: Number(process.env.DATABASE_PORT ?? 5432),
     dialect: 'postgres',
     logging: false,
+    dialectOptions:
+      process.env.DATABASE_SSL === 'true'
+        ? { ssl: { require: true, rejectUnauthorized: false } }
+        : {},
   },
 );
 
 const users = [
   { name: 'EventBook Admin', email: 'admin@eventbook.dev', role: 'ADMIN' },
   { name: 'Shivam Kumar', email: 'shivam@example.com', role: 'USER' },
-  { name: 'Rahul Sharma', email: 'rahul@example.com', role: 'USER' },
-  { name: 'Priya Verma', email: 'priya@example.com', role: 'USER' },
-  { name: 'Ankit Singh', email: 'ankit@example.com', role: 'USER' },
-  { name: 'Neha Gupta', email: 'neha@example.com', role: 'USER' },
+  // { name: 'Rahul Sharma', email: 'rahul@example.com', role: 'USER' },
+  // { name: 'Priya Verma', email: 'priya@example.com', role: 'USER' },
+  // { name: 'Ankit Singh', email: 'ankit@example.com', role: 'USER' },
+  // { name: 'Neha Gupta', email: 'neha@example.com', role: 'USER' },
 ];
 
 async function getUserId(
@@ -87,22 +91,22 @@ export async function seedRun() {
         49,
         300,
       ],
-      [
-        'EB-TECH-002',
-        'AI and Machine Learning Conference',
-        'Technology',
-        'Hyderabad Convention Centre',
-        79,
-        220,
-      ],
-      [
-        'EB-BUS-001',
-        'Startup Founders Meetup',
-        'Business',
-        'Delhi Startup Hub',
-        29,
-        180,
-      ],
+      // [
+      //   'EB-TECH-002',
+      //   'AI and Machine Learning Conference',
+      //   'Technology',
+      //   'Hyderabad Convention Centre',
+      //   79,
+      //   220,
+      // ],
+      // [
+      //   'EB-BUS-001',
+      //   'Startup Founders Meetup',
+      //   'Business',
+      //   'Delhi Startup Hub',
+      //   29,
+      //   180,
+      // ],
       [
         'EB-MUSIC-001',
         'Live Music Festival',
@@ -127,14 +131,14 @@ export async function seedRun() {
         15,
         350,
       ],
-      [
-        'EB-EDU-002',
-        'Web Development Bootcamp',
-        'Education',
-        'Chennai Learning Centre',
-        45,
-        160,
-      ],
+      // [
+      //   'EB-EDU-002',
+      //   'Web Development Bootcamp',
+      //   'Education',
+      //   'Chennai Learning Centre',
+      //   45,
+      //   160,
+      // ],
       [
         'EB-BUS-002',
         'Entrepreneurship Conclave',
@@ -151,30 +155,30 @@ export async function seedRun() {
         20,
         200,
       ],
-      [
-        'EB-TECH-003',
-        'Digital Innovation Workshop',
-        'Technology',
-        'Gurugram Innovation Park',
-        35,
-        140,
-      ],
-      [
-        'EB-TECH-004',
-        'Cloud Computing Conference',
-        'Technology',
-        'Noida Tech Park',
-        65,
-        260,
-      ],
-      [
-        'EB-ENT-002',
-        'University Cultural Fest',
-        'Entertainment',
-        'University Green',
-        18,
-        600,
-      ],
+      // [
+      //   'EB-TECH-003',
+      //   'Digital Innovation Workshop',
+      //   'Technology',
+      //   'Gurugram Innovation Park',
+      //   35,
+      //   140,
+      // ],
+      // [
+      //   'EB-TECH-004',
+      //   'Cloud Computing Conference',
+      //   'Technology',
+      //   'Noida Tech Park',
+      //   65,
+      //   260,
+      // ],
+      // [
+      //   'EB-ENT-002',
+      //   'University Cultural Fest',
+      //   'Entertainment',
+      //   'University Green',
+      //   18,
+      //   600,
+      // ],
     ] as const;
 
     for (let index = 0; index < eventData.length; index += 1) {
